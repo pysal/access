@@ -85,7 +85,7 @@ def fca_ratio(
     max_cost,
     demand_index="geoid",
     demand_name="demand",
-    supply_index="geoid",  # noqa: ARG001
+    supply_index="geoid",
     supply_name="supply",
     demand_cost_origin="origin",
     demand_cost_dest="dest",
@@ -94,7 +94,6 @@ def fca_ratio(
     supply_cost_dest="dest",
     supply_cost_name="cost",
     weight_fn=None,
-    normalize=False,  # noqa: ARG001
     noise="quiet",
 ):
     """Calculation of the floating catchment accessibility
@@ -138,8 +137,6 @@ def fca_ratio(
     weight_fn          : function
                          This function will weight the value of resources/facilities,
                          as a function of the raw cost.
-    normalize          : bool
-                         True to normalize the FCA series, by default False.
     noise              : str
                          Default 'quiet', otherwise gives messages that indicate potential issues.
 
@@ -211,13 +208,12 @@ def two_stage_fca(
     max_cost=None,
     demand_index="geoid",
     demand_name="demand",
-    supply_index="geoid",  # noqa: ARG001
+    supply_index="geoid",
     supply_name="supply",
     cost_origin="origin",
     cost_dest="dest",
     cost_name="cost",
     weight_fn=None,
-    normalize=False,  # noqa: ARG001
 ):
     """
     Calculation of the two-stage floating catchment accessibility
@@ -259,8 +255,6 @@ def two_stage_fca(
     max_cost   : float
                  This is the maximum cost to consider in the weighted sum;
                    note that it applies _along with_ the weight function.
-    normalize  : bool
-                  True to normalize the FCA series, by default False.
     Returns
     -------
     access     : pandas.Series
@@ -298,7 +292,7 @@ def two_stage_fca(
     # separate the fractional ratio of supply
     # to aggregate demand at each location, or Rl, into a new dataframe
     supply_to_total_demand_frame = pd.DataFrame(data={"Rl": temp["Rl"]})
-    supply_to_total_demand_frame.index.name = "geoid"
+    supply_to_total_demand_frame.index.name = supply_index
 
     # sum, into a series, the supply to total demand ratios for each location
     two_stage_fca_series = weighted_catchment(
@@ -308,7 +302,7 @@ def two_stage_fca(
         cost_source=cost_dest,
         cost_dest=cost_origin,
         cost_cost=cost_name,
-        loc_index="geoid",
+        loc_index=supply_index,
         loc_value="Rl",
         weight_fn=weight_fn,
     )
@@ -323,13 +317,12 @@ def three_stage_fca(
     max_cost,
     demand_index="geoid",
     demand_name="demand",
-    supply_index="geoid",  # noqa: ARG001
+    supply_index="geoid",
     supply_name="supply",
     cost_origin="origin",
     cost_dest="dest",
     cost_name="cost",
     weight_fn=None,
-    normalize=False,  # noqa: ARG001
 ):
     """Calculation of the three-stage floating catchment accessibility
     ratio, from DataFrames with precomputed distances.
@@ -381,6 +374,8 @@ def three_stage_fca(
     """  # noqa: E501
 
     # create preference weight 'G', which is the weight
+    # (work on a copy so the caller's cost_df is not mutated)
+    cost_df = cost_df.copy()
     cost_df["W3"] = cost_df[cost_name].apply(weight_fn)
     w3_sum_frame = (
         cost_df[[cost_origin, "W3"]]
@@ -424,7 +419,7 @@ def three_stage_fca(
     # separate the fractional ratio of supply
     # to aggregate demand at each location, or Rl, into a new dataframe
     supply_to_total_demand_frame = pd.DataFrame(data={"Rl": temp["Rl"]})
-    supply_to_total_demand_frame.index.name = "geoid"
+    supply_to_total_demand_frame.index.name = supply_index
 
     # sum, into a series, the supply to total demand ratios for each location
     three_stage_fca_series = weighted_catchment(
@@ -434,7 +429,7 @@ def three_stage_fca(
         cost_source=cost_dest,
         cost_dest=cost_origin,
         cost_cost=cost_name,
-        loc_index="geoid",
+        loc_index=supply_index,
         loc_value="Rl",
         weight_fn=weight_fn,
         three_stage_weight=True,

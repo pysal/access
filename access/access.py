@@ -491,7 +491,6 @@ class Access:
                 supply_cost_dest=self.cost_dest,
                 supply_cost_name=supply_cost,
                 max_cost=max_cost,
-                normalize=normalize,
                 noise=noise,
             )
 
@@ -843,7 +842,6 @@ class Access:
                 cost_name=cost,
                 max_cost=max_cost,
                 weight_fn=weight_fn,
-                normalize=normalize,
             )
 
             series.name = name + "_" + s
@@ -1118,7 +1116,6 @@ class Access:
                 cost_name=cost,
                 max_cost=max_cost,
                 weight_fn=weight_fn,
-                normalize=normalize,
             )
 
             series.name = name + "_" + s
